@@ -170,10 +170,14 @@ document.addEventListener("DOMContentLoaded", function () {
   var formMessage = document.getElementById("form-message");
 
   if (contactForm) {
+    // The relay drops posts sent faster than a person can type.
+    var formOpened = performance.now();
+
     contactForm.addEventListener("submit", async function (e) {
       e.preventDefault();
 
-      var formData = new FormData(this);
+      var body = new URLSearchParams(new FormData(this));
+      body.set("elapsed", String(Math.round(performance.now() - formOpened)));
       var submitButton = this.querySelector('button[type="submit"]');
       var originalText = submitButton.textContent;
 
@@ -183,21 +187,18 @@ document.addEventListener("DOMContentLoaded", function () {
       try {
         var response = await fetch("/api/contact", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: formData.get("name"),
-            email: formData.get("email"),
-            message: formData.get("message"),
-            website: formData.get("website"),
-          }),
+          headers: { Accept: "application/json" },
+          body: body,
         });
         var result = await response.json();
-        if (result.success) {
+        if (result.ok) {
           showMessage(
             "Thank you for your message! I'll get back to you soon.",
             "success"
           );
           contactForm.reset();
+        } else if (result.error === "invalid" && result.field) {
+          showMessage("Please check the " + result.field + " field.", "error");
         } else {
           showMessage("Something went wrong. Please try again.", "error");
         }
