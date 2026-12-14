@@ -49,7 +49,7 @@ Due to the nature of portfolio and rather small scope of project, I have decided
 Update the following files with your personal details:
 
 - `public/index.html` - Main content, personal info, contact details
-- `server.js` - Server configuration and contact form handling (handled via enviroment variables)
+- `server.js` - Server configuration (the contact form is sent by the shared contact-relay service, which nginx forwards `/api/contact` to)
 
 ### Styling
 
